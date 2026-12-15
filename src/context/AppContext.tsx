@@ -7,7 +7,10 @@ import {
   ProjectSubmission,
   VerifiableCertificate,
   ShortageDirective,
-  UserSkillAssessment
+  UserSkillAssessment,
+  InterviewInvite,
+  PlatformNotification,
+  QuizAttempt
 } from '../types';
 import {
   GIDA_JOB_POSTINGS,
@@ -61,6 +64,21 @@ interface AppContextType {
   // GIDA Authority Directives
   directives: ShortageDirective[];
   approveDirective: (directiveId: string) => void;
+  addDirective: (directive: Omit<ShortageDirective, 'id' | 'approvedDate'>) => void;
+
+  // Interviews & Offers
+  interviews: InterviewInvite[];
+  addInterviewInvite: (invite: Omit<InterviewInvite, 'id'>) => void;
+  updateInterviewStatus: (id: string, status: InterviewInvite['status'], offeredSalary?: string) => void;
+
+  // Skill Quiz History
+  quizHistory: QuizAttempt[];
+  recordQuizAttempt: (attempt: Omit<QuizAttempt, 'id' | 'completedAt'>) => void;
+
+  // Live Platform Notifications
+  notifications: PlatformNotification[];
+  pushNotification: (notif: Omit<PlatformNotification, 'id' | 'timestamp' | 'read'>) => void;
+  markAllNotificationsRead: () => void;
 }
 
 const defaultAssessment: UserSkillAssessment = {
@@ -103,6 +121,70 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [shortlistedCandidateIds, setShortlistedCandidateIds] = useState<string[]>(['cand_101']);
   const [selectedCompany, setSelectedCompany] = useState<string>('Gallantt Ispat Limited');
   const [directives, setDirectives] = useState<ShortageDirective[]>(GIDA_SHORTAGE_DIRECTIVES);
+  const [interviews, setInterviews] = useState<InterviewInvite[]>([
+    {
+      id: 'int_101',
+      candidateName: 'Utkarsh Vishwakarma',
+      candidateCollege: 'Buddha Institute of Technology, Gorakhpur',
+      companyName: 'Gallantt Ispat Limited',
+      roleTitle: 'CNC & VMC Programmer-Operator',
+      sector: 'Sector 13 Heavy Engineering',
+      scheduledDate: '2026-12-20',
+      scheduledTime: '11:00 AM',
+      mode: 'In-Person at Factory',
+      venue: 'Gallantt Ispat Plot 1-4, GIDA Sector 13 Tool Room',
+      status: 'Offer Issued',
+      offeredSalary: '₹22,500 / mo + ₹1,000 CMAPS DBT',
+      cmapsBonus: true
+    },
+    {
+      id: 'int_102',
+      candidateName: 'Pooja Tiwari',
+      candidateCollege: 'Govt ITI Sahjanwa',
+      companyName: 'Purvanchal Polymers Pvt Ltd',
+      roleTitle: 'Plastic Injection Mold Technician',
+      sector: 'Sector 27 Plastic Park',
+      scheduledDate: '2026-12-22',
+      scheduledTime: '02:30 PM',
+      mode: 'Govt ITI Drive',
+      venue: 'Govt ITI Sahjanwa Placement Cell',
+      status: 'Scheduled',
+      cmapsBonus: true
+    }
+  ]);
+  const [quizHistory, setQuizHistory] = useState<QuizAttempt[]>([
+    {
+      id: 'quiz_init_1',
+      tradeCategory: 'CNC & Industrial Safety',
+      score: 4,
+      totalQuestions: 5,
+      percentage: 80,
+      completedAt: '2026-12-10',
+      skillsBoosted: ['cnc_gcode', 'industrial_safety_ppe']
+    }
+  ]);
+  const [notifications, setNotifications] = useState<PlatformNotification[]>([
+    {
+      id: 'notif_1',
+      titleEn: 'Provisional Apprenticeship Offer Issued',
+      titleHi: 'अनंतिम शिक्षुता ऑफर जारी',
+      detailEn: 'Gallantt Ispat Limited issued an offer for CNC & VMC Operator (₹22,500 + CMAPS).',
+      detailHi: 'गैलेंट इस्पात लिमिटेड ने सीएनसी ऑपरेटर के लिए ऑफर जारी किया।',
+      category: 'interview',
+      timestamp: 'Just now',
+      read: false
+    },
+    {
+      id: 'notif_2',
+      titleEn: 'Verifiable Certificate Minted',
+      titleHi: 'सत्यापन योग्य प्रमाण पत्र जारी',
+      detailEn: 'Slag Conveyor Sensor Interlocking project certified with SHA-256 hash.',
+      detailHi: 'स्लैग कन्वेयर सेंसर प्रोजेक्ट को SHA-256 हैश के साथ प्रमाणित किया गया।',
+      category: 'certificate',
+      timestamp: '2h ago',
+      read: false
+    }
+  ]);
 
   const toggleLanguage = () => {
     setLanguage(prev => (prev === 'en' ? 'hi' : 'en'));
@@ -247,6 +329,95 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
+  const pushNotification = (notif: Omit<PlatformNotification, 'id' | 'timestamp' | 'read'>) => {
+    const newNotif: PlatformNotification = {
+      ...notif,
+      id: `notif_${Date.now()}`,
+      timestamp: 'Just now',
+      read: false
+    };
+    setNotifications(prev => [newNotif, ...prev]);
+  };
+
+  const markAllNotificationsRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  };
+
+  const addDirective = (directive: Omit<ShortageDirective, 'id' | 'approvedDate'>) => {
+    const newDir: ShortageDirective = {
+      ...directive,
+      id: `dir_${Date.now()}`,
+      approvedDate: new Date().toISOString().split('T')[0]
+    };
+    setDirectives(prev => [newDir, ...prev]);
+    pushNotification({
+      titleEn: `Policy Directive Issued: ${directive.trade}`,
+      titleHi: `नीति निर्देश जारी: ${directive.trade}`,
+      detailEn: `${directive.targetSeats} training seats allocated at ${directive.targetInstitute}.`,
+      detailHi: `${directive.targetInstitute} में ${directive.targetSeats} प्रशिक्षण सीटें आवंटित।`,
+      category: 'directive'
+    });
+  };
+
+  const addInterviewInvite = (invite: Omit<InterviewInvite, 'id'>) => {
+    const newInv: InterviewInvite = {
+      ...invite,
+      id: `int_${Date.now()}`
+    };
+    setInterviews(prev => [newInv, ...prev]);
+    pushNotification({
+      titleEn: `Interview Scheduled by ${invite.companyName}`,
+      titleHi: `${invite.companyName} द्वारा साक्षात्कार निर्धारित`,
+      detailEn: `${invite.candidateName} invited for ${invite.roleTitle} on ${invite.scheduledDate} (${invite.scheduledTime}).`,
+      detailHi: `${invite.candidateName} को ${invite.roleTitle} हेतु ${invite.scheduledDate} को आमंत्रित किया गया।`,
+      category: 'interview'
+    });
+  };
+
+  const updateInterviewStatus = (id: string, status: InterviewInvite['status'], offeredSalary?: string) => {
+    setInterviews(prev =>
+      prev.map(inv =>
+        inv.id === id
+          ? { ...inv, status, ...(offeredSalary ? { offeredSalary } : {}) }
+          : inv
+      )
+    );
+    const target = interviews.find(i => i.id === id);
+    if (target) {
+      pushNotification({
+        titleEn: `Interview / Offer Update: ${status}`,
+        titleHi: `साक्षात्कार / ऑफर अपडेट: ${status}`,
+        detailEn: `${target.candidateName} · ${target.roleTitle} at ${target.companyName}`,
+        detailHi: `${target.candidateName} · ${target.companyName}`,
+        category: 'interview'
+      });
+    }
+  };
+
+  const recordQuizAttempt = (attempt: Omit<QuizAttempt, 'id' | 'completedAt'>) => {
+    const newAttempt: QuizAttempt = {
+      ...attempt,
+      id: `quiz_${Date.now()}`,
+      completedAt: new Date().toISOString().split('T')[0]
+    };
+    setQuizHistory(prev => [newAttempt, ...prev]);
+    if (attempt.percentage >= 60) {
+      attempt.skillsBoosted.forEach(skillId => {
+        const current = assessment.skillScores[skillId] || 2;
+        if (current < 5) {
+          setSkillScore(skillId, Math.min(5, current + 1));
+        }
+      });
+    }
+    pushNotification({
+      titleEn: `Skill Verification Quiz Passed (${attempt.percentage}%)`,
+      titleHi: `कौशल सत्यापन परीक्षण पूर्ण (${attempt.percentage}%)`,
+      detailEn: `Verified proficiency in ${attempt.tradeCategory}. Skill Radar updated automatically.`,
+      detailHi: `${attempt.tradeCategory} में कौशल सत्यापित और स्कोर अपडेट किया गया।`,
+      category: 'quiz'
+    });
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -280,7 +451,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         selectedCompany,
         setSelectedCompany,
         directives,
-        approveDirective
+        approveDirective,
+        addDirective,
+        interviews,
+        addInterviewInvite,
+        updateInterviewStatus,
+        quizHistory,
+        recordQuizAttempt,
+        notifications,
+        pushNotification,
+        markAllNotificationsRead
       }}
     >
       {children}

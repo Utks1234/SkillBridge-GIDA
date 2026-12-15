@@ -13,7 +13,8 @@ import {
   FileSpreadsheet,
   Layers,
   ArrowUpRight,
-  Filter
+  Filter,
+  PlusCircle
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import {
@@ -25,8 +26,33 @@ import { SampleDataBadge } from '../common/SampleDataBadge';
 import { AudioReaderButton } from '../common/AudioReaderButton';
 
 export const CommandCenter: React.FC = () => {
-  const { directives, approveDirective, language } = useApp();
+  const { directives, approveDirective, addDirective, language } = useApp();
   const [activeDirectiveFeedback, setActiveDirectiveFeedback] = useState<string | null>(null);
+  const [showNewDirectiveForm, setShowNewDirectiveForm] = useState<boolean>(false);
+  const [newDirTitle, setNewDirTitle] = useState<string>('');
+  const [newDirInstitute, setNewDirInstitute] = useState<string>('Govt ITI Chargawan');
+  const [newDirTrade, setNewDirTrade] = useState<string>('CNC & VMC Machining');
+  const [newDirSeats, setNewDirSeats] = useState<number>(60);
+  const [newDirBudget, setNewDirBudget] = useState<string>('₹12.5 Lakhs (UPSDM Grant)');
+
+  const handleCreateDirective = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDirTitle.trim()) return;
+    addDirective({
+      titleEn: newDirTitle,
+      titleHi: newDirTitle,
+      targetInstitute: newDirInstitute,
+      trade: newDirTrade,
+      duration: '12 Weeks Intensive',
+      targetSeats: newDirSeats,
+      allocatedBudget: newDirBudget,
+      status: 'Active Directive'
+    });
+    setActiveDirectiveFeedback(newDirTitle);
+    setNewDirTitle('');
+    setShowNewDirectiveForm(false);
+    setTimeout(() => setActiveDirectiveFeedback(null), 3500);
+  };
 
   // Demand vs Supply Dataset for Key Trades
   const demandVsSupply = [
@@ -331,15 +357,77 @@ export const CommandCenter: React.FC = () => {
 
         {/* Shortage Directives & Policy Engine (5 cols) */}
         <div className="lg:col-span-5 bg-navy-900 border border-navy-700/80 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
-          <div className="pb-3 border-b border-navy-800">
-            <h3 className="font-bold text-white text-base flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-400" />
-              <span>{language === 'hi' ? 'नीतिगत हस्तक्षेप निर्देश' : 'Shortage Directives Engine'}</span>
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Priority trades flagged with automated administrative directives for district sanction.
-            </p>
+          <div className="pb-3 border-b border-navy-800 flex items-start justify-between gap-2">
+            <div>
+              <h3 className="font-bold text-white text-base flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-amber-400" />
+                <span>{language === 'hi' ? 'नीतिगत हस्तक्षेप निर्देश' : 'Shortage Directives Engine'}</span>
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Priority trades flagged with automated administrative directives for district sanction.
+              </p>
+            </div>
+            <button
+              onClick={() => setShowNewDirectiveForm(!showNewDirectiveForm)}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold flex-shrink-0"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>{showNewDirectiveForm ? 'Cancel' : 'New Directive'}</span>
+            </button>
           </div>
+
+          {showNewDirectiveForm && (
+            <form onSubmit={handleCreateDirective} className="p-3.5 rounded-xl bg-navy-950 border border-amber-500/40 space-y-2.5 text-xs">
+              <input
+                type="text"
+                required
+                placeholder="Directive Title (e.g., Emergency Batch for Fanuc CNC Sec-13)"
+                value={newDirTitle}
+                onChange={e => setNewDirTitle(e.target.value)}
+                className="w-full bg-navy-900 border border-navy-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-400"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={newDirInstitute}
+                  onChange={e => setNewDirInstitute(e.target.value)}
+                  className="bg-navy-900 border border-navy-700 rounded-lg px-2 py-1.5 text-white"
+                >
+                  <option value="Govt ITI Chargawan">Govt ITI Chargawan</option>
+                  <option value="Govt ITI Sahjanwa">Govt ITI Sahjanwa</option>
+                  <option value="Govt Polytechnic Gorakhpur">Govt Polytechnic GKP</option>
+                </select>
+                <input
+                  type="text"
+                  value={newDirTrade}
+                  onChange={e => setNewDirTrade(e.target.value)}
+                  placeholder="Trade"
+                  className="bg-navy-900 border border-navy-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  min={10}
+                  max={500}
+                  value={newDirSeats}
+                  onChange={e => setNewDirSeats(Number(e.target.value))}
+                  className="bg-navy-900 border border-navy-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+                <input
+                  type="text"
+                  value={newDirBudget}
+                  onChange={e => setNewDirBudget(e.target.value)}
+                  className="bg-navy-900 border border-navy-700 rounded-lg px-2.5 py-1.5 text-white"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs"
+              >
+                Sanction & Dispatch Directive
+              </button>
+            </form>
+          )}
 
           <div className="space-y-3">
             {directives.map(dir => (

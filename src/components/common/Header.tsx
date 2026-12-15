@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   GraduationCap,
   Building2,
@@ -6,11 +6,12 @@ import {
   Languages,
   Sparkles,
   LogOut,
-  UserCheck,
   Cpu,
   Database,
   Lock,
-  ChevronDown
+  ChevronDown,
+  Bell,
+  CheckCheck
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth, UserRole } from '../../context/AuthContext';
@@ -20,8 +21,11 @@ export const Header: React.FC<{
   show3D: boolean;
   onOpenDatabase: () => void;
 }> = ({ onToggle3D, show3D, onOpenDatabase }) => {
-  const { language, toggleLanguage } = useApp();
-  const { currentUser, setAuthModalOpen, logout, loginAs } = useAuth();
+  const { language, toggleLanguage, notifications, markAllNotificationsRead } = useApp();
+  const { currentUser, setAuthModalOpen, logout } = useAuth();
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   const getRoleBadge = (role?: UserRole) => {
     switch (role) {
@@ -48,7 +52,7 @@ export const Header: React.FC<{
             <div className="flex items-center gap-3">
               <div className="relative flex-shrink-0">
                 <img
-                  src="/logo.svg"
+                  src="./logo.svg"
                   alt="SkillBridge GIDA Logo"
                   className="w-10 h-10 rounded-xl shadow-md border border-emerald-500/40"
                 />
@@ -119,6 +123,54 @@ export const Header: React.FC<{
               <span className="hidden sm:inline">Database (15 Tables)</span>
               <span className="sm:hidden">DB</span>
             </button>
+
+            {/* Live Activity & Notifications Bell */}
+            <div className="relative">
+              <button
+                onClick={() => setNotifOpen(!notifOpen)}
+                className="relative p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 border border-navy-700 transition"
+                title="Live Platform Notifications"
+              >
+                <Bell className="w-4 h-4 text-amber-400" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 px-1.5 min-w-[16px] h-4 rounded-full bg-emerald-500 text-white text-[9px] font-black flex items-center justify-center">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-navy-950 border border-navy-700 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                  <div className="p-3 bg-navy-900 border-b border-navy-800 flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">
+                      {language === 'hi' ? 'लाइव गतिविधि सूचनाएं' : 'Live GIDA Activity Feed'}
+                    </span>
+                    <button
+                      onClick={markAllNotificationsRead}
+                      className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
+                    >
+                      <CheckCheck className="w-3.5 h-3.5" />
+                      <span>Mark Read</span>
+                    </button>
+                  </div>
+                  <div className="max-h-72 overflow-y-auto divide-y divide-navy-800/80">
+                    {notifications.map(n => (
+                      <div key={n.id} className={`p-3 text-xs space-y-1 ${n.read ? 'opacity-65' : 'bg-emerald-950/20'}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-white">
+                            {language === 'hi' ? n.titleHi : n.titleEn}
+                          </span>
+                          <span className="text-[10px] text-slate-500 flex-shrink-0">{n.timestamp}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-300 leading-snug">
+                          {language === 'hi' ? n.detailHi : n.detailEn}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Clerk Authentication / Active Persona Badge */}
             {currentUser ? (

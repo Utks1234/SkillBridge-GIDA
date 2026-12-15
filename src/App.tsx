@@ -18,7 +18,10 @@ import {
   Cpu,
   Database,
   Lock,
-  ArrowRight
+  ArrowRight,
+  BrainCircuit,
+  FileBadge,
+  Calendar
 } from 'lucide-react';
 import { useApp } from './context/AppContext';
 import { useAuth, UserRole } from './context/AuthContext';
@@ -34,11 +37,14 @@ import { AIRoadmap12Week } from './components/student/AIRoadmap12Week';
 import { JobMatching } from './components/student/JobMatching';
 import { IndustryProjects } from './components/student/IndustryProjects';
 import { KaushalyaChatbot } from './components/student/KaushalyaChatbot';
+import { SkillQuizAndInterview } from './components/student/SkillQuizAndInterview';
+import { SkillPassportResume } from './components/student/SkillPassportResume';
 
 import { FactoryDashboard } from './components/industry/FactoryDashboard';
 import { AIJobPoster } from './components/industry/AIJobPoster';
 import { CandidateScouting } from './components/industry/CandidateScouting';
 import { ProjectManager } from './components/industry/ProjectManager';
+import { InterviewScheduler } from './components/industry/InterviewScheduler';
 
 import { CommandCenter } from './components/admin/CommandCenter';
 import { VerifiableCertificateModal } from './components/student/VerifiableCertificateModal';
@@ -54,10 +60,10 @@ export const AppContent: React.FC = () => {
   const [dbModalOpen, setDbModalOpen] = useState<boolean>(false);
 
   // Sub-navigation state for Student Portal
-  const [studentTab, setStudentTab] = useState<'assess' | 'roadmap' | 'jobs' | 'projects' | 'kaushalya'>('assess');
+  const [studentTab, setStudentTab] = useState<'assess' | 'roadmap' | 'jobs' | 'projects' | 'quiz' | 'passport' | 'kaushalya'>('assess');
   
   // Sub-navigation state for Industry Portal
-  const [industryTab, setIndustryTab] = useState<'dashboard' | 'post-job' | 'scout' | 'projects'>('dashboard');
+  const [industryTab, setIndustryTab] = useState<'dashboard' | 'post-job' | 'scout' | 'interviews' | 'projects'>('dashboard');
 
   const [shareToast, setShareToast] = useState(false);
 
@@ -90,7 +96,7 @@ export const AppContent: React.FC = () => {
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
         
-        {/* Executive UP CM Dignitary Presentation Banner */}
+        {/* SkillBridge GIDA Executive Presentation Banner */}
         <CMPresentationBanner onOpenDatabase={() => setDbModalOpen(true)} />
 
         {/* 3D GIDA Industrial Digital Twin (Three.js WebGL) */}
@@ -143,6 +149,8 @@ export const AppContent: React.FC = () => {
                   { id: 'roadmap', icon: <BookOpen className="w-4 h-4" />, labelEn: '2. 12-Week AI Roadmap', labelHi: '2. 12-सप्ताह एआई रोडमैप' },
                   { id: 'jobs', icon: <Briefcase className="w-4 h-4" />, labelEn: '3. Jobs with Match %', labelHi: '3. मैच % वाली नौकरियां' },
                   { id: 'projects', icon: <FileCode className="w-4 h-4" />, labelEn: '4. Industry Projects', labelHi: '4. लाइव प्रोजेक्ट्स' },
+                  { id: 'quiz', icon: <BrainCircuit className="w-4 h-4" />, labelEn: '5. Quiz & Mock Interview', labelHi: '5. परीक्षा व साक्षात्कार' },
+                  { id: 'passport', icon: <FileBadge className="w-4 h-4" />, labelEn: '6. Skill Passport & Offers', labelHi: '6. स्किल पासपोर्ट' },
                   { id: 'kaushalya', icon: <MessageSquare className="w-4 h-4" />, labelEn: 'कौशल्या AI Guide', labelHi: 'कौशल्या एआई गाइड' }
                 ].map(tab => (
                   <button
@@ -177,6 +185,8 @@ export const AppContent: React.FC = () => {
               {studentTab === 'roadmap' && <AIRoadmap12Week />}
               {studentTab === 'jobs' && <JobMatching />}
               {studentTab === 'projects' && <IndustryProjects />}
+              {studentTab === 'quiz' && <SkillQuizAndInterview />}
+              {studentTab === 'passport' && <SkillPassportResume />}
               {studentTab === 'kaushalya' && <KaushalyaChatbot />}
             </div>
           </div>
@@ -194,6 +204,7 @@ export const AppContent: React.FC = () => {
                   { id: 'dashboard', icon: <BarChart3 className="w-4 h-4" />, labelEn: 'Factory Dashboard', labelHi: 'फैक्ट्री डैशबोर्ड' },
                   { id: 'post-job', icon: <Sparkles className="w-4 h-4" />, labelEn: 'AI Job Poster', labelHi: 'एआई जॉब पोस्ट' },
                   { id: 'scout', icon: <Users className="w-4 h-4" />, labelEn: 'Scout ITI Talent', labelHi: 'प्रतिभा खोज (Scout)' },
+                  { id: 'interviews', icon: <Calendar className="w-4 h-4" />, labelEn: 'Interviews & Offers', labelHi: 'साक्षात्कार व ऑफर' },
                   { id: 'projects', icon: <Award className="w-4 h-4" />, labelEn: 'Sign-Off & Certificates', labelHi: 'प्रोजेक्ट साइन-ऑफ' }
                 ].map(tab => (
                   <button
@@ -223,6 +234,7 @@ export const AppContent: React.FC = () => {
                 <AIJobPoster onPublished={() => setIndustryTab('dashboard')} />
               )}
               {industryTab === 'scout' && <CandidateScouting />}
+              {industryTab === 'interviews' && <InterviewScheduler />}
               {industryTab === 'projects' && <ProjectManager />}
             </div>
           </div>

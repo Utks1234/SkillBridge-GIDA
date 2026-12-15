@@ -80,7 +80,7 @@ export const VerifiableCertificateModal: React.FC<{
             {/* Header: GIDA & Emblem */}
             <div className="text-center space-y-1">
               <div className="flex justify-center mb-2">
-                <img src="/logo.svg" alt="GIDA Emblem" className="w-14 h-14 rounded-xl shadow-lg border border-emerald-500/50" />
+                <img src="./logo.svg" alt="GIDA Emblem" className="w-14 h-14 rounded-xl shadow-lg border border-emerald-500/50" />
               </div>
               <h4 className="text-xs font-bold tracking-widest text-emerald-400 uppercase">
                 GORAKHPUR INDUSTRIAL DEVELOPMENT AUTHORITY (GIDA)

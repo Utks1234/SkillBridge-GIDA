@@ -26,6 +26,8 @@ In Eastern Uttar Pradesh (Purvanchal), technical youth from ITIs and Polytechnic
 - **Jobs with Match %:** Real-time percentage match score, missing-skill callouts, and one-click access to free bridge courses.
 - **Chief Minister Apprenticeship Promotion Scheme (CMAPS):** Built-in highlighting for ₹1,000 extra monthly state stipend for apprentices.
 - **Live Industry-Academia Projects:** Real factory problem statements from Gallantt Ispat and Purvanchal Polymers (solo or student team mode).
+- **Verified Trade Skill Quiz & AI Mock Interview:** Timed bilingual MCQ assessment that auto-upgrades the Skill Radar upon passing, plus a company-specific shop-floor mock interview coach with model answers.
+- **Digital Skill Passport, Resume & CMAPS Calculator:** Printable Skill Passport synced with verified certificates, SHA-256 certificate lookup verifier, interview offers inbox, and Purvanchal retention savings calculator.
 - **"कौशल्या" (Kaushalya) Bilingual AI Career Guide:** AI conversational chatbot with offline rule fallback answering questions on GIDA trades, CMAPS stipends, and factory technical interview preparation.
 - **Web Speech Audio Reader:** Built-in audio readout in Hindi and English for accessible use on rural budget smartphones.
 - **Verifiable PDF Competency Certificate:** Verifiable cryptographic hash (`SHA-256`), QR code, recipient details, and print/PDF download.
@@ -34,15 +36,14 @@ In Eastern Uttar Pradesh (Purvanchal), technical youth from ITIs and Polytechnic
 - **Factory Dashboard:** Real-time tracking of active job postings, live projects, candidate funnels, and applicant rankings.
 - **AI Job Description Writer:** Converts raw bullet points from plant heads into safety-compliant, trade-benchmarked, bilingual job descriptions.
 - **Candidate Scouting:** Filter ITI/Polytechnic graduates by trade and assessed skill levels, and shortlist or invite candidates with instant notification simulations.
+- **Interview Scheduler & Provisional Offer Dispatcher:** Schedule in-person/ITI drive/virtual trade tests and issue CMAPS-backed apprenticeship or full-time offer packages.
 - **Industry–Academia Project Sign-Off:** Review student team prototypes, sign off deliverables, and issue verifiable digital certificates.
 
 ### 3. 🛡️ GIDA Authority Command Center (गिडा प्राधिकरण कमांड सेंटर)
-- **Labour Market KPIs:** Live indicators for registered youth (4,820), active employers (142), open vacancies (820), enrolled ITI students (1,490), and placements (648).
-- **Demand vs Supply Analytics:** Open vacancies per skill compared against youth certified at proficiency level 3 or higher.
-- **Sector Skill Gap Heatmap:** Color-coded matrix (Severe, Moderate, Balanced) across GIDA sectors (Sector 13, 27, 15, Textile Park) and core trades (CNC, Mold, PLC, Quality).
-- **Automated Policy Directives Engine:** Administrative directives with one-click approval (e.g. sanctioning a 6-week CNC G-Code batch at Govt ITI Sahjanwa).
-- **Recruitment Funnel & Partner Institute Audit:** Tracks conversion from registration to local retention and audits placement rates across ITIs and colleges.
-- **One-Click CSV Report Export:** Generates official reports formatted for District Magistrate and GIDA review meetings.
+- **Interactive 3D GIDA Digital Twin (Three.js WebGL):** Mouse drag-to-orbit, scroll-to-zoom, CAD wireframe & talent-flow layer toggles, and clickable 3D hotspots for Sector 13 (Steel), Sector 15 (Transformers), Sector 27 (Plastic Park), SkillBridge Arch, and Govt ITI Hub.
+- **Labour Market KPIs & Demand/Supply Analytics:** Live indicators and certified readiness gap tracking.
+- **Sector Skill Gap Heatmap & Policy Directives Engine:** Color-coded shortage matrix plus one-click sanctioning and creation of new administrative training directives for Govt ITI Chargawan & Sahjanwa.
+- **Live Notification Center & 15-Table Relational Database:** Real-time activity feed and exportable PostgreSQL 15 DDL schema.
 
 ---
 

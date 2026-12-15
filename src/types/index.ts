@@ -151,3 +151,40 @@ export interface InstituteAudit {
   placementRate: number;
   flagshipTrade: string;
 }
+
+export interface InterviewInvite {
+  id: string;
+  candidateName: string;
+  candidateCollege: string;
+  companyName: string;
+  roleTitle: string;
+  sector: string;
+  scheduledDate: string;
+  scheduledTime: string;
+  mode: 'In-Person at Factory' | 'Govt ITI Drive' | 'Virtual Video';
+  venue: string;
+  status: 'Scheduled' | 'Completed' | 'Offer Issued' | 'Accepted';
+  offeredSalary?: string;
+  cmapsBonus?: boolean;
+}
+
+export interface PlatformNotification {
+  id: string;
+  titleEn: string;
+  titleHi: string;
+  detailEn: string;
+  detailHi: string;
+  category: 'interview' | 'certificate' | 'directive' | 'quiz' | 'job';
+  timestamp: string;
+  read: boolean;
+}
+
+export interface QuizAttempt {
+  id: string;
+  tradeCategory: string;
+  score: number;
+  totalQuestions: number;
+  percentage: number;
+  completedAt: string;
+  skillsBoosted: string[];
+}
