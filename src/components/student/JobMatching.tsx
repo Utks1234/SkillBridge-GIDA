@@ -10,7 +10,9 @@ import {
   Search,
   Filter,
   Sparkles,
-  Award
+  Award,
+  Bookmark,
+  ArrowUpDown
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { GIDA_SKILLS } from '../../data/mockData';
@@ -19,9 +21,12 @@ import { SampleDataBadge } from '../common/SampleDataBadge';
 import { JobPosting } from '../../types';
 
 export const JobMatching: React.FC = () => {
-  const { jobs, appliedJobIds, applyForJob, assessment, language } = useApp();
+  const { jobs, appliedJobIds, applyForJob, savedJobIds, toggleSaveJob, assessment, language } = useApp();
   const [selectedSector, setSelectedSector] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [onlySaved, setOnlySaved] = useState<boolean>(false);
+  const [onlyCmaps, setOnlyCmaps] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<'match' | 'openings'>('match');
 
   // Calculate dynamic match % for each job based on student's current proficiency
   const computeJobMatch = (job: JobPosting): number => {
@@ -38,14 +43,23 @@ export const JobMatching: React.FC = () => {
     return Math.round((earnedPoints / requiredPoints) * 100);
   };
 
-  const filteredJobs = jobs.filter(job => {
-    const matchesSector = selectedSector === 'all' || job.sector === selectedSector;
-    const matchesSearch =
-      job.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.titleHi.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.companyName.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSector && matchesSearch;
-  });
+  const filteredJobs = jobs
+    .filter(job => {
+      const matchesSector = selectedSector === 'all' || job.sector === selectedSector;
+      const matchesSearch =
+        job.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        job.titleHi.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        job.companyName.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesSaved = !onlySaved || savedJobIds.includes(job.id);
+      const matchesCmaps = !onlyCmaps || job.cmapsEligible;
+      return matchesSector && matchesSearch && matchesSaved && matchesCmaps;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'match') {
+        return computeJobMatch(b) - computeJobMatch(a);
+      }
+      return b.openings - a.openings;
+    });
 
   return (
     <div className="space-y-6">
@@ -113,6 +127,44 @@ export const JobMatching: React.FC = () => {
               <option value="Sahjanwa Textile Park">Sahjanwa Textile Park</option>
             </select>
           </div>
+        </div>
+
+        {/* Smart Quick Filter Pills & Sorting */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-navy-800/60 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setOnlyCmaps(!onlyCmaps)}
+              className={`px-3 py-1 rounded-full font-semibold border transition ${
+                onlyCmaps
+                  ? 'bg-emerald-600/30 border-emerald-400 text-emerald-200'
+                  : 'bg-navy-950 border-navy-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              ₹1,000 CMAPS Bonus Only
+            </button>
+            <button
+              type="button"
+              onClick={() => setOnlySaved(!onlySaved)}
+              className={`flex items-center gap-1 px-3 py-1 rounded-full font-semibold border transition ${
+                onlySaved
+                  ? 'bg-amber-600/30 border-amber-400 text-amber-200'
+                  : 'bg-navy-950 border-navy-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <Bookmark className="w-3 h-3" />
+              <span>Saved ({savedJobIds.length})</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSortBy(prev => (prev === 'match' ? 'openings' : 'match'))}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-navy-950 border border-navy-800 text-slate-300 hover:text-white font-semibold"
+          >
+            <ArrowUpDown className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Sort: {sortBy === 'match' ? 'Highest Match %' : 'Most Openings'}</span>
+          </button>
         </div>
       </div>
 
@@ -243,6 +295,18 @@ export const JobMatching: React.FC = () => {
                 <AudioReaderButton text={speechContent} size="sm" />
 
                 <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => toggleSaveJob(job.id)}
+                    className={`p-2 rounded-xl border text-xs transition ${
+                      savedJobIds.includes(job.id)
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        : 'bg-navy-800 hover:bg-navy-700 text-slate-300 border-navy-700'
+                    }`}
+                    title="Bookmark job"
+                  >
+                    <Bookmark className="w-3.5 h-3.5" />
+                  </button>
+
                   <button
                     onClick={() => applyForJob(job.id)}
                     disabled={isApplied}

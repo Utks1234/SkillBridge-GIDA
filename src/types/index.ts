@@ -188,3 +188,14 @@ export interface QuizAttempt {
   completedAt: string;
   skillsBoosted: string[];
 }
+
+export interface LabSlotBooking {
+  id: string;
+  institute: string;
+  labName: string;
+  slotDate: string;
+  slotTime: string;
+  studentName: string;
+  ticketCode: string;
+  bookedAt: string;
+}

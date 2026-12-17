@@ -17,7 +17,13 @@ import { SampleDataBadge } from '../common/SampleDataBadge';
 import { AudioReaderButton } from '../common/AudioReaderButton';
 
 export const CandidateScouting: React.FC = () => {
-  const { shortlistedCandidateIds, toggleShortlistCandidate, language } = useApp();
+  const {
+    shortlistedCandidateIds,
+    toggleShortlistCandidate,
+    addInterviewInvite,
+    selectedCompany,
+    language
+  } = useApp();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedTrade, setSelectedTrade] = useState<string>('all');
   const [notifiedCandidate, setNotifiedCandidate] = useState<string | null>(null);
@@ -33,9 +39,22 @@ export const CandidateScouting: React.FC = () => {
     return matchesTrade && matchesSearch;
   });
 
-  const handleNotify = (name: string) => {
-    setNotifiedCandidate(name);
-    setTimeout(() => setNotifiedCandidate(null), 3000);
+  const handleNotify = (cand: typeof SAMPLE_STUDENT_PROFILES[number]) => {
+    addInterviewInvite({
+      candidateName: cand.name,
+      candidateCollege: cand.institute,
+      companyName: selectedCompany,
+      roleTitle: cand.trade,
+      sector: 'GIDA Industrial Corridor',
+      scheduledDate: '2026-12-26',
+      scheduledTime: '11:30 AM',
+      mode: 'In-Person at Factory',
+      venue: `${selectedCompany} Recruitment Cell, GIDA`,
+      status: 'Scheduled',
+      cmapsBonus: true
+    });
+    setNotifiedCandidate(cand.name);
+    setTimeout(() => setNotifiedCandidate(null), 3500);
   };
 
   return (
@@ -173,11 +192,12 @@ export const CandidateScouting: React.FC = () => {
 
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => handleNotify(cand.name)}
-                    className="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 border border-navy-700 text-xs"
-                    title="Send Interview Invitation via WhatsApp/SMS"
+                    onClick={() => handleNotify(cand)}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 border border-blue-500/30 text-xs font-semibold"
+                    title="Send Instant Interview Invite"
                   >
                     <Mail className="w-3.5 h-3.5" />
+                    <span>Invite</span>
                   </button>
 
                   <button

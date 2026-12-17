@@ -21,7 +21,8 @@ import {
   ArrowRight,
   BrainCircuit,
   FileBadge,
-  Calendar
+  Calendar,
+  Factory
 } from 'lucide-react';
 import { useApp } from './context/AppContext';
 import { useAuth, UserRole } from './context/AuthContext';
@@ -39,6 +40,7 @@ import { IndustryProjects } from './components/student/IndustryProjects';
 import { KaushalyaChatbot } from './components/student/KaushalyaChatbot';
 import { SkillQuizAndInterview } from './components/student/SkillQuizAndInterview';
 import { SkillPassportResume } from './components/student/SkillPassportResume';
+import { GidaEcosystemHub } from './components/student/GidaEcosystemHub';
 
 import { FactoryDashboard } from './components/industry/FactoryDashboard';
 import { AIJobPoster } from './components/industry/AIJobPoster';
@@ -60,7 +62,7 @@ export const AppContent: React.FC = () => {
   const [dbModalOpen, setDbModalOpen] = useState<boolean>(false);
 
   // Sub-navigation state for Student Portal
-  const [studentTab, setStudentTab] = useState<'assess' | 'roadmap' | 'jobs' | 'projects' | 'quiz' | 'passport' | 'kaushalya'>('assess');
+  const [studentTab, setStudentTab] = useState<'assess' | 'roadmap' | 'jobs' | 'projects' | 'quiz' | 'passport' | 'ecosystem' | 'kaushalya'>('assess');
   
   // Sub-navigation state for Industry Portal
   const [industryTab, setIndustryTab] = useState<'dashboard' | 'post-job' | 'scout' | 'interviews' | 'projects'>('dashboard');
@@ -151,6 +153,7 @@ export const AppContent: React.FC = () => {
                   { id: 'projects', icon: <FileCode className="w-4 h-4" />, labelEn: '4. Industry Projects', labelHi: '4. लाइव प्रोजेक्ट्स' },
                   { id: 'quiz', icon: <BrainCircuit className="w-4 h-4" />, labelEn: '5. Quiz & Mock Interview', labelHi: '5. परीक्षा व साक्षात्कार' },
                   { id: 'passport', icon: <FileBadge className="w-4 h-4" />, labelEn: '6. Skill Passport & Offers', labelHi: '6. स्किल पासपोर्ट' },
+                  { id: 'ecosystem', icon: <Factory className="w-4 h-4" />, labelEn: '7. Factory & Lab Pass', labelHi: '7. फैक्ट्री व लैब पास' },
                   { id: 'kaushalya', icon: <MessageSquare className="w-4 h-4" />, labelEn: 'कौशल्या AI Guide', labelHi: 'कौशल्या एआई गाइड' }
                 ].map(tab => (
                   <button
@@ -187,6 +190,7 @@ export const AppContent: React.FC = () => {
               {studentTab === 'projects' && <IndustryProjects />}
               {studentTab === 'quiz' && <SkillQuizAndInterview />}
               {studentTab === 'passport' && <SkillPassportResume />}
+              {studentTab === 'ecosystem' && <GidaEcosystemHub onGoToJobs={() => setStudentTab('jobs')} />}
               {studentTab === 'kaushalya' && <KaushalyaChatbot />}
             </div>
           </div>

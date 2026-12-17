@@ -23,8 +23,10 @@ In Eastern Uttar Pradesh (Purvanchal), technical youth from ITIs and Polytechnic
 - **Interactive 1–5 Skill Gap Assessment:** Evaluate baseline competency against 10 GIDA benchmark roles with interactive SVG Radar Charts and Comparative Bar Charts.
 - **Dynamic Readiness Ring:** Instant hiring readiness percentage calculated against industry requirements.
 - **12-Week AI Learning Roadmap:** Tailored specifically to workshop facilities at **Govt ITI Chargawan** and **Govt ITI Sahjanwa**, with weekly practical lab exercises, theory modules, and milestone certifications.
-- **Jobs with Match %:** Real-time percentage match score, missing-skill callouts, and one-click access to free bridge courses.
+- **Jobs with Match %:** Real-time percentage match score, bookmarking (`Saved Jobs`), CMAPS bonus filters, sorting by Match % or Openings, and missing-skill callouts.
 - **Chief Minister Apprenticeship Promotion Scheme (CMAPS):** Built-in highlighting for ₹1,000 extra monthly state stipend for apprentices.
+- **GIDA Factory Directory, ITI Lab Slot Booking & Shuttle Planner:** Live ITI workshop pass generator (`ITI-CHG-XXXX`), registered unit plot explorer, and Gorakhpur -> GIDA commute routes.
+- **LocalStorage Persistence:** All quiz attempts, saved jobs, lab passes, roadmap weeks, interview offers, and directives persist automatically across browser sessions.
 - **Live Industry-Academia Projects:** Real factory problem statements from Gallantt Ispat and Purvanchal Polymers (solo or student team mode).
 - **Verified Trade Skill Quiz & AI Mock Interview:** Timed bilingual MCQ assessment that auto-upgrades the Skill Radar upon passing, plus a company-specific shop-floor mock interview coach with model answers.
 - **Digital Skill Passport, Resume & CMAPS Calculator:** Printable Skill Passport synced with verified certificates, SHA-256 certificate lookup verifier, interview offers inbox, and Purvanchal retention savings calculator.

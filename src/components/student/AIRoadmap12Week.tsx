@@ -19,9 +19,8 @@ import { AudioReaderButton } from '../common/AudioReaderButton';
 import { SampleDataBadge } from '../common/SampleDataBadge';
 
 export const AIRoadmap12Week: React.FC = () => {
-  const { assessment, language } = useApp();
+  const { assessment, language, roadmapCompletedWeeks: completedWeeks, toggleRoadmapWeek: toggleWeekCompletion } = useApp();
   const [expandedWeek, setExpandedWeek] = useState<number>(1);
-  const [completedWeeks, setCompletedWeeks] = useState<number[]>([1, 2]);
 
   const targetRole =
     GIDA_BENCHMARK_ROLES.find(r => r.id === assessment.targetRoleId) ||
@@ -32,12 +31,6 @@ export const AIRoadmap12Week: React.FC = () => {
     .map(req => req.skillId);
 
   const roadmap = generate12WeekRoadmap(assessment.targetRoleId, missingSkillIds);
-
-  const toggleWeekCompletion = (weekNum: number) => {
-    setCompletedWeeks(prev =>
-      prev.includes(weekNum) ? prev.filter(w => w !== weekNum) : [...prev, weekNum]
-    );
-  };
 
   const currentWeekData = roadmap.find(w => w.week === expandedWeek) || roadmap[0];
 

@@ -15,6 +15,7 @@ import {
 import { useApp } from '../../context/AppContext';
 
 type CameraPreset = 'overview' | 'sector13' | 'bridge' | 'plastic' | 'sector15' | 'iti';
+type ShiftMode = 'standard' | 'night' | 'surge';
 
 interface HotspotData {
   id: CameraPreset;
@@ -107,12 +108,14 @@ export const GidaDigitalTwin3D: React.FC = () => {
   const [showParticles, setShowParticles] = useState<boolean>(true);
   const [showWireframeOverlay, setShowWireframeOverlay] = useState<boolean>(true);
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('overview');
+  const [shiftMode, setShiftMode] = useState<ShiftMode>('standard');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Refs so animation loop can read live state without tearing down WebGL scene
   const isRotatingRef = useRef(isRotating);
   const showParticlesRef = useRef(showParticles);
   const showWireframeRef = useRef(showWireframeOverlay);
+  const shiftModeRef = useRef<ShiftMode>(shiftMode);
   const desiredCamPosRef = useRef<THREE.Vector3 | null>(null);
   const desiredTargetRef = useRef<THREE.Vector3 | null>(null);
 
@@ -127,6 +130,10 @@ export const GidaDigitalTwin3D: React.FC = () => {
   useEffect(() => {
     showWireframeRef.current = showWireframeOverlay;
   }, [showWireframeOverlay]);
+
+  useEffect(() => {
+    shiftModeRef.current = shiftMode;
+  }, [shiftMode]);
 
   const selectPreset = (preset: CameraPreset) => {
     setCameraPreset(preset);
@@ -254,6 +261,13 @@ export const GidaDigitalTwin3D: React.FC = () => {
       ring.rotation.x = Math.PI / 2;
       groupSec13.add(ring);
     }
+    // Animated Overhead Gantry Crane Beam in Sector 13
+    const craneBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 0.35, 0.6),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7, roughness: 0.25 })
+    );
+    craneBeam.position.set(0, 4.35, 0);
+    groupSec13.add(craneBeam);
     scene.add(groupSec13);
 
     // 5. Sector 15 (Transformers & Food Park - Left Bank South/North)
@@ -282,6 +296,14 @@ export const GidaDigitalTwin3D: React.FC = () => {
       coil.position.set(i * 2.1, 3.8, 0);
       groupSec15.add(coil);
     }
+
+    // Rotating Substation Cooling Turbine
+    const turbine = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 0.15, 0.45),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    turbine.position.set(0, 5.3, 0);
+    groupSec15.add(turbine);
     scene.add(groupSec15);
 
     // 6. Central SkillBridge (Connecting Student Bank to Factory Bank)
@@ -462,9 +484,30 @@ export const GidaDigitalTwin3D: React.FC = () => {
       controls.autoRotateSpeed = 0.85;
       controls.update();
 
-      // Rotate Hologram Cap & Polymer Dome
+      // Rotate Hologram Cap, Polymer Dome, Cooling Turbine & Oscillate Crane
+      const t = Date.now() * 0.002;
       cap.rotation.y += 0.025;
       dome.rotation.y += 0.004;
+      turbine.rotation.y += shiftModeRef.current === 'surge' ? 0.14 : 0.06;
+      craneBeam.position.z = Math.sin(t) * 3.8;
+
+      // Dynamic Shift / Grid Lighting Mode
+      if (shiftModeRef.current === 'night') {
+        ambientLight.intensity = 0.45;
+        dirLight.intensity = 1.4;
+        blueLight.intensity = 4.5;
+        goldLight.intensity = 4.2;
+      } else if (shiftModeRef.current === 'surge') {
+        ambientLight.intensity = 1.0;
+        dirLight.intensity = 3.1;
+        blueLight.intensity = 5.0;
+        goldLight.intensity = 4.0;
+      } else {
+        ambientLight.intensity = 0.85;
+        dirLight.intensity = 2.4;
+        blueLight.intensity = 3.0;
+        goldLight.intensity = 2.5;
+      }
 
       // Toggle layers dynamically
       particles.visible = showParticlesRef.current;
@@ -474,10 +517,11 @@ export const GidaDigitalTwin3D: React.FC = () => {
 
       // Animate bridge data particles
       if (particles.visible) {
+        const speedMul = shiftModeRef.current === 'surge' ? 1.8 : 1.0;
         const posAttr = particleGeo.attributes.position as THREE.BufferAttribute;
         for (let i = 0; i < particleCount; i++) {
           let x = posAttr.getX(i);
-          x += particleSpeeds[i];
+          x += particleSpeeds[i] * speedMul;
           if (x > 19) x = -19;
           posAttr.setX(i, x);
         }
@@ -551,6 +595,27 @@ export const GidaDigitalTwin3D: React.FC = () => {
 
         {/* Layer & Camera Controls Overlay */}
         <div className="flex items-center gap-1.5 pointer-events-auto">
+          <button
+            onClick={() =>
+              setShiftMode(prev =>
+                prev === 'standard' ? 'night' : prev === 'night' ? 'surge' : 'standard'
+              )
+            }
+            className={`flex items-center gap-1 px-2.5 py-2 rounded-xl text-[11px] font-bold backdrop-blur-md border transition ${
+              shiftMode === 'surge'
+                ? 'bg-amber-600/90 text-white border-amber-400'
+                : shiftMode === 'night'
+                  ? 'bg-indigo-600/90 text-white border-indigo-400'
+                  : 'bg-navy-900/90 text-slate-300 border-navy-700 hover:text-white'
+            }`}
+            title="Cycle 3D Workshift & Grid Mode (Day / Night Shift / Surge)"
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">
+              {shiftMode === 'standard' ? 'Day Shift' : shiftMode === 'night' ? 'Night Shift' : '142MW Surge'}
+            </span>
+          </button>
+
           <button
             onClick={() => setShowParticles(!showParticles)}
             className={`flex items-center gap-1 px-2.5 py-2 rounded-xl text-[11px] font-bold backdrop-blur-md border transition ${

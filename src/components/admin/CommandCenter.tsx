@@ -561,6 +561,81 @@ export const CommandCenter: React.FC = () => {
 
       </div>
 
+      {/* Purvanchal District Retention & CMAPS DBT Disbursal Analytics */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-6 bg-navy-900 border border-navy-700/80 rounded-2xl p-5 shadow-xl space-y-4">
+          <div className="flex items-center justify-between border-b border-navy-800 pb-3">
+            <h3 className="font-bold text-white text-base">
+              {language === 'hi' ? 'पूर्वांचल जिला-वार युवा प्रतिधारण' : 'Purvanchal District-Wise Youth Origin & Retention'}
+            </h3>
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              -38.4% Migration
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {[
+              { district: 'Gorakhpur (Sahjanwa, Chargawan, Pipraich)', youth: 2480, placed: 365, pct: '82%' },
+              { district: 'Sant Kabir Nagar (Khalilabad / Maghar)', youth: 840, placed: 112, pct: '64%' },
+              { district: 'Deoria & Rudrapur', youth: 620, placed: 78, pct: '56%' },
+              { district: 'Kushinagar (Padrauna / Kasya)', youth: 510, placed: 54, pct: '48%' },
+              { district: 'Maharajganj', youth: 370, placed: 39, pct: '41%' }
+            ].map(row => (
+              <div key={row.district} className="p-3 rounded-xl bg-navy-950 border border-navy-800 space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-white">{row.district}</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {row.placed} Placed / {row.youth} Youth
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-navy-900 rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full" style={{ width: row.pct }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 bg-navy-900 border border-navy-700/80 rounded-2xl p-5 shadow-xl space-y-4">
+          <div className="flex items-center justify-between border-b border-navy-800 pb-3">
+            <h3 className="font-bold text-white text-base">
+              {language === 'hi' ? 'CMAPS ₹1,000 DBT भत्ता वितरण ट्रैकर' : 'UP CMAPS ₹1,000 DBT Stipend Disbursal Tracker'}
+            </h3>
+            <span className="text-xs font-mono font-bold text-amber-300">₹6.48 Lakhs / Month</span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-navy-950 border border-emerald-500/30">
+              <span className="text-[10px] uppercase font-bold text-slate-400 block">Verified DBT Beneficiaries</span>
+              <strong className="text-2xl font-black text-emerald-400">648</strong>
+              <span className="text-[11px] text-slate-400 block">Aadhaar-NPCI Linked</span>
+            </div>
+            <div className="p-3.5 rounded-xl bg-navy-950 border border-amber-500/30">
+              <span className="text-[10px] uppercase font-bold text-slate-400 block">Annualized State Bonus</span>
+              <strong className="text-2xl font-black text-amber-300">₹77.76L</strong>
+              <span className="text-[11px] text-slate-400 block">Direct to Apprentices</span>
+            </div>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            {[
+              { sector: 'Sector 13 Heavy Engineering', apprentices: 214, amount: '₹2,14,000/mo' },
+              { sector: 'Sector 27 Plastic Park', apprentices: 168, amount: '₹1,68,000/mo' },
+              { sector: 'Sector 15 Food & Transformers', apprentices: 142, amount: '₹1,42,000/mo' },
+              { sector: 'Sahjanwa Textile Park', apprentices: 124, amount: '₹1,24,000/mo' }
+            ].map(s => (
+              <div key={s.sector} className="p-2.5 rounded-xl bg-navy-950 border border-navy-800 flex items-center justify-between">
+                <span className="text-slate-200 font-medium">{s.sector}</span>
+                <div className="text-right font-mono">
+                  <span className="text-emerald-400 font-bold">{s.amount}</span>
+                  <span className="text-[10px] text-slate-400 block">{s.apprentices} youth</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
     </div>
   );
 };

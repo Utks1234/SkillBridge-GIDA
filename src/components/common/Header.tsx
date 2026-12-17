@@ -11,7 +11,8 @@ import {
   Lock,
   ChevronDown,
   Bell,
-  CheckCheck
+  CheckCheck,
+  RotateCcw
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth, UserRole } from '../../context/AuthContext';
@@ -21,7 +22,7 @@ export const Header: React.FC<{
   show3D: boolean;
   onOpenDatabase: () => void;
 }> = ({ onToggle3D, show3D, onOpenDatabase }) => {
-  const { language, toggleLanguage, notifications, markAllNotificationsRead } = useApp();
+  const { language, toggleLanguage, notifications, markAllNotificationsRead, resetAllDemoData } = useApp();
   const { currentUser, setAuthModalOpen, logout } = useAuth();
   const [notifOpen, setNotifOpen] = useState(false);
 
@@ -167,6 +168,19 @@ export const Header: React.FC<{
                         </p>
                       </div>
                     ))}
+                  </div>
+                  <div className="p-2.5 bg-navy-900 border-t border-navy-800 flex items-center justify-between">
+                    <span className="text-[10px] text-slate-400">Saved locally in browser</span>
+                    <button
+                      onClick={() => {
+                        resetAllDemoData();
+                        setNotifOpen(false);
+                      }}
+                      className="flex items-center gap-1 px-2 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-300 text-[10px] font-bold border border-navy-700"
+                    >
+                      <RotateCcw className="w-3 h-3 text-amber-400" />
+                      <span>Reset Demo Data</span>
+                    </button>
                   </div>
                 </div>
               )}

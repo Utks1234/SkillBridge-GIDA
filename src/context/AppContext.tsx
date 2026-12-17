@@ -10,7 +10,8 @@ import {
   UserSkillAssessment,
   InterviewInvite,
   PlatformNotification,
-  QuizAttempt
+  QuizAttempt,
+  LabSlotBooking
 } from '../types';
 import {
   GIDA_JOB_POSTINGS,
@@ -42,6 +43,19 @@ interface AppContextType {
   appliedJobIds: string[];
   applyForJob: (jobId: string) => void;
   addJobPosting: (newJob: JobPosting) => void;
+  savedJobIds: string[];
+  toggleSaveJob: (jobId: string) => void;
+
+  // Roadmap Progress
+  roadmapCompletedWeeks: number[];
+  toggleRoadmapWeek: (weekNum: number) => void;
+
+  // Lab Slot Bookings
+  labBookings: LabSlotBooking[];
+  bookLabSlot: (booking: Omit<LabSlotBooking, 'id' | 'ticketCode' | 'bookedAt'>) => LabSlotBooking;
+
+  // Reset LocalStorage Demo State
+  resetAllDemoData: () => void;
 
   // Industry Projects
   projects: IndustryProject[];
@@ -93,97 +107,188 @@ const defaultAssessment: UserSkillAssessment = {
   lastUpdated: new Date().toISOString()
 };
 
+const STORAGE_KEY = 'skillbridge_gida_state_v2';
+
+function loadStoredJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed[key] !== undefined ? parsed[key] : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [role, setRole] = useState<UserRole>('student');
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguage] = useState<Language>(() => loadStoredJson('language', 'en'));
   const [audioActive, setAudioActive] = useState<boolean>(false);
-  const [assessment, setAssessment] = useState<UserSkillAssessment>(defaultAssessment);
-  const [jobs, setJobs] = useState<JobPosting[]>(GIDA_JOB_POSTINGS);
-  const [appliedJobIds, setAppliedJobIds] = useState<string[]>(['job_gida_101']);
-  const [projects, setProjects] = useState<IndustryProject[]>(GIDA_INDUSTRY_PROJECTS);
-  const [submissions, setSubmissions] = useState<ProjectSubmission[]>([
-    {
-      id: 'sub_1',
-      projectId: 'proj_gida_201',
-      studentName: 'Utkarsh Vishwakarma',
-      studentCollege: 'Buddha Institute of Technology, Gorakhpur',
-      submissionNotes: 'Completed ladder logic for Delta PLC with optical thermal sensor fail-safe and emergency sounder.',
-      repoOrDriveUrl: 'https://github.com/skillbridge-gida/slag-interlock',
-      submittedAt: '2026-11-20',
-      status: 'Approved & Certified',
-      certificateHash: 'e7f29a0b12c84de9f34a8109bfbc99c5'
-    }
-  ]);
-  const [certificates, setCertificates] = useState<VerifiableCertificate[]>(SAMPLE_CERTIFICATES);
+  const [assessment, setAssessment] = useState<UserSkillAssessment>(() =>
+    loadStoredJson('assessment', defaultAssessment)
+  );
+  const [jobs, setJobs] = useState<JobPosting[]>(() => loadStoredJson('jobs', GIDA_JOB_POSTINGS));
+  const [appliedJobIds, setAppliedJobIds] = useState<string[]>(() =>
+    loadStoredJson('appliedJobIds', ['job_gida_101'])
+  );
+  const [savedJobIds, setSavedJobIds] = useState<string[]>(() =>
+    loadStoredJson('savedJobIds', ['job_gida_102'])
+  );
+  const [roadmapCompletedWeeks, setRoadmapCompletedWeeks] = useState<number[]>(() =>
+    loadStoredJson('roadmapCompletedWeeks', [1, 2])
+  );
+  const [labBookings, setLabBookings] = useState<LabSlotBooking[]>(() =>
+    loadStoredJson('labBookings', [
+      {
+        id: 'lab_init_1',
+        institute: 'Govt ITI Chargawan',
+        labName: 'Fanuc CNC Milling & Turning Workshop',
+        slotDate: '2026-12-21',
+        slotTime: '10:00 AM - 01:00 PM',
+        studentName: 'Utkarsh Vishwakarma',
+        ticketCode: 'ITI-CHG-4821',
+        bookedAt: '2026-12-15'
+      }
+    ])
+  );
+  const [projects] = useState<IndustryProject[]>(GIDA_INDUSTRY_PROJECTS);
+  const [submissions, setSubmissions] = useState<ProjectSubmission[]>(() =>
+    loadStoredJson('submissions', [
+      {
+        id: 'sub_1',
+        projectId: 'proj_gida_201',
+        studentName: 'Utkarsh Vishwakarma',
+        studentCollege: 'Buddha Institute of Technology, Gorakhpur',
+        submissionNotes: 'Completed ladder logic for Delta PLC with optical thermal sensor fail-safe and emergency sounder.',
+        repoOrDriveUrl: 'https://github.com/skillbridge-gida/slag-interlock',
+        submittedAt: '2026-11-20',
+        status: 'Approved & Certified',
+        certificateHash: 'e7f29a0b12c84de9f34a8109bfbc99c5'
+      }
+    ])
+  );
+  const [certificates, setCertificates] = useState<VerifiableCertificate[]>(() =>
+    loadStoredJson('certificates', SAMPLE_CERTIFICATES)
+  );
   const [activeCertificateModal, setActiveCertificateModal] = useState<VerifiableCertificate | null>(null);
-  const [shortlistedCandidateIds, setShortlistedCandidateIds] = useState<string[]>(['cand_101']);
+  const [shortlistedCandidateIds, setShortlistedCandidateIds] = useState<string[]>(() =>
+    loadStoredJson('shortlistedCandidateIds', ['cand_101'])
+  );
   const [selectedCompany, setSelectedCompany] = useState<string>('Gallantt Ispat Limited');
-  const [directives, setDirectives] = useState<ShortageDirective[]>(GIDA_SHORTAGE_DIRECTIVES);
-  const [interviews, setInterviews] = useState<InterviewInvite[]>([
-    {
-      id: 'int_101',
-      candidateName: 'Utkarsh Vishwakarma',
-      candidateCollege: 'Buddha Institute of Technology, Gorakhpur',
-      companyName: 'Gallantt Ispat Limited',
-      roleTitle: 'CNC & VMC Programmer-Operator',
-      sector: 'Sector 13 Heavy Engineering',
-      scheduledDate: '2026-12-20',
-      scheduledTime: '11:00 AM',
-      mode: 'In-Person at Factory',
-      venue: 'Gallantt Ispat Plot 1-4, GIDA Sector 13 Tool Room',
-      status: 'Offer Issued',
-      offeredSalary: '₹22,500 / mo + ₹1,000 CMAPS DBT',
-      cmapsBonus: true
-    },
-    {
-      id: 'int_102',
-      candidateName: 'Pooja Tiwari',
-      candidateCollege: 'Govt ITI Sahjanwa',
-      companyName: 'Purvanchal Polymers Pvt Ltd',
-      roleTitle: 'Plastic Injection Mold Technician',
-      sector: 'Sector 27 Plastic Park',
-      scheduledDate: '2026-12-22',
-      scheduledTime: '02:30 PM',
-      mode: 'Govt ITI Drive',
-      venue: 'Govt ITI Sahjanwa Placement Cell',
-      status: 'Scheduled',
-      cmapsBonus: true
+  const [directives, setDirectives] = useState<ShortageDirective[]>(() =>
+    loadStoredJson('directives', GIDA_SHORTAGE_DIRECTIVES)
+  );
+  const [interviews, setInterviews] = useState<InterviewInvite[]>(() =>
+    loadStoredJson('interviews', [
+      {
+        id: 'int_101',
+        candidateName: 'Utkarsh Vishwakarma',
+        candidateCollege: 'Buddha Institute of Technology, Gorakhpur',
+        companyName: 'Gallantt Ispat Limited',
+        roleTitle: 'CNC & VMC Programmer-Operator',
+        sector: 'Sector 13 Heavy Engineering',
+        scheduledDate: '2026-12-20',
+        scheduledTime: '11:00 AM',
+        mode: 'In-Person at Factory',
+        venue: 'Gallantt Ispat Plot 1-4, GIDA Sector 13 Tool Room',
+        status: 'Offer Issued',
+        offeredSalary: '₹22,500 / mo + ₹1,000 CMAPS DBT',
+        cmapsBonus: true
+      },
+      {
+        id: 'int_102',
+        candidateName: 'Pooja Tiwari',
+        candidateCollege: 'Govt ITI Sahjanwa',
+        companyName: 'Purvanchal Polymers Pvt Ltd',
+        roleTitle: 'Plastic Injection Mold Technician',
+        sector: 'Sector 27 Plastic Park',
+        scheduledDate: '2026-12-22',
+        scheduledTime: '02:30 PM',
+        mode: 'Govt ITI Drive',
+        venue: 'Govt ITI Sahjanwa Placement Cell',
+        status: 'Scheduled',
+        cmapsBonus: true
+      }
+    ])
+  );
+  const [quizHistory, setQuizHistory] = useState<QuizAttempt[]>(() =>
+    loadStoredJson('quizHistory', [
+      {
+        id: 'quiz_init_1',
+        tradeCategory: 'CNC & Industrial Safety',
+        score: 4,
+        totalQuestions: 5,
+        percentage: 80,
+        completedAt: '2026-12-10',
+        skillsBoosted: ['cnc_gcode', 'industrial_safety_ppe']
+      }
+    ])
+  );
+  const [notifications, setNotifications] = useState<PlatformNotification[]>(() =>
+    loadStoredJson('notifications', [
+      {
+        id: 'notif_1',
+        titleEn: 'Provisional Apprenticeship Offer Issued',
+        titleHi: 'अनंतिम शिक्षुता ऑफर जारी',
+        detailEn: 'Gallantt Ispat Limited issued an offer for CNC & VMC Operator (₹22,500 + CMAPS).',
+        detailHi: 'गैलेंट इस्पात लिमिटेड ने सीएनसी ऑपरेटर के लिए ऑफर जारी किया।',
+        category: 'interview',
+        timestamp: 'Just now',
+        read: false
+      },
+      {
+        id: 'notif_2',
+        titleEn: 'Verifiable Certificate Minted',
+        titleHi: 'सत्यापन योग्य प्रमाण पत्र जारी',
+        detailEn: 'Slag Conveyor Sensor Interlocking project certified with SHA-256 hash.',
+        detailHi: 'स्लैग कन्वेयर सेंसर प्रोजेक्ट को SHA-256 हैश के साथ प्रमाणित किया गया।',
+        category: 'certificate',
+        timestamp: '2h ago',
+        read: false
+      }
+    ])
+  );
+
+  // Sync state changes to localStorage automatically
+  useEffect(() => {
+    try {
+      const payload = {
+        language,
+        assessment,
+        jobs,
+        appliedJobIds,
+        savedJobIds,
+        roadmapCompletedWeeks,
+        labBookings,
+        submissions,
+        certificates,
+        shortlistedCandidateIds,
+        directives,
+        interviews,
+        quizHistory,
+        notifications
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore quota errors in constrained environments
     }
-  ]);
-  const [quizHistory, setQuizHistory] = useState<QuizAttempt[]>([
-    {
-      id: 'quiz_init_1',
-      tradeCategory: 'CNC & Industrial Safety',
-      score: 4,
-      totalQuestions: 5,
-      percentage: 80,
-      completedAt: '2026-12-10',
-      skillsBoosted: ['cnc_gcode', 'industrial_safety_ppe']
-    }
-  ]);
-  const [notifications, setNotifications] = useState<PlatformNotification[]>([
-    {
-      id: 'notif_1',
-      titleEn: 'Provisional Apprenticeship Offer Issued',
-      titleHi: 'अनंतिम शिक्षुता ऑफर जारी',
-      detailEn: 'Gallantt Ispat Limited issued an offer for CNC & VMC Operator (₹22,500 + CMAPS).',
-      detailHi: 'गैलेंट इस्पात लिमिटेड ने सीएनसी ऑपरेटर के लिए ऑफर जारी किया।',
-      category: 'interview',
-      timestamp: 'Just now',
-      read: false
-    },
-    {
-      id: 'notif_2',
-      titleEn: 'Verifiable Certificate Minted',
-      titleHi: 'सत्यापन योग्य प्रमाण पत्र जारी',
-      detailEn: 'Slag Conveyor Sensor Interlocking project certified with SHA-256 hash.',
-      detailHi: 'स्लैग कन्वेयर सेंसर प्रोजेक्ट को SHA-256 हैश के साथ प्रमाणित किया गया।',
-      category: 'certificate',
-      timestamp: '2h ago',
-      read: false
-    }
+  }, [
+    language,
+    assessment,
+    jobs,
+    appliedJobIds,
+    savedJobIds,
+    roadmapCompletedWeeks,
+    labBookings,
+    submissions,
+    certificates,
+    shortlistedCandidateIds,
+    directives,
+    interviews,
+    quizHistory,
+    notifications
   ]);
 
   const toggleLanguage = () => {
@@ -418,6 +523,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  const toggleSaveJob = (jobId: string) => {
+    setSavedJobIds(prev =>
+      prev.includes(jobId) ? prev.filter(id => id !== jobId) : [...prev, jobId]
+    );
+  };
+
+  const toggleRoadmapWeek = (weekNum: number) => {
+    setRoadmapCompletedWeeks(prev =>
+      prev.includes(weekNum) ? prev.filter(w => w !== weekNum) : [...prev, weekNum]
+    );
+  };
+
+  const bookLabSlot = (booking: Omit<LabSlotBooking, 'id' | 'ticketCode' | 'bookedAt'>): LabSlotBooking => {
+    const prefix = booking.institute.includes('Chargawan')
+      ? 'CHG'
+      : booking.institute.includes('Sahjanwa')
+        ? 'SHJ'
+        : 'GKP';
+    const newBooking: LabSlotBooking = {
+      ...booking,
+      id: `lab_${Date.now()}`,
+      ticketCode: `ITI-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`,
+      bookedAt: new Date().toISOString().split('T')[0]
+    };
+    setLabBookings(prev => [newBooking, ...prev]);
+    pushNotification({
+      titleEn: `ITI Workshop Slot Booked (${newBooking.ticketCode})`,
+      titleHi: `आईटीआई लैब स्लॉट बुक (${newBooking.ticketCode})`,
+      detailEn: `${booking.labName} at ${booking.institute} on ${booking.slotDate} (${booking.slotTime}).`,
+      detailHi: `${booking.institute} में ${booking.slotDate} को लैब स्लॉट बुक हुआ।`,
+      category: 'job'
+    });
+    return newBooking;
+  };
+
+  const resetAllDemoData = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    setAssessment(defaultAssessment);
+    setJobs(GIDA_JOB_POSTINGS);
+    setAppliedJobIds(['job_gida_101']);
+    setSavedJobIds(['job_gida_102']);
+    setRoadmapCompletedWeeks([1, 2]);
+    setDirectives(GIDA_SHORTAGE_DIRECTIVES);
+    setShortlistedCandidateIds(['cand_101']);
+    setCertificates(SAMPLE_CERTIFICATES);
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -438,6 +594,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         appliedJobIds,
         applyForJob,
         addJobPosting,
+        savedJobIds,
+        toggleSaveJob,
+        roadmapCompletedWeeks,
+        toggleRoadmapWeek,
+        labBookings,
+        bookLabSlot,
+        resetAllDemoData,
         projects,
         submissions,
         submitProjectSolution,
